@@ -306,17 +306,19 @@ docker run --rm -it \
   10.16.1.152:5000/hcu/base_env/vllm:0.33.0-ubuntu22.04-dtk2610-py3.12-20261224-2223 bash
 ```
 
-**容器内换包（二选一）** · 从 [proj_033_qwen4_35B_A3B_W8A8_INT8 分支](https://github.com/HYGON-AI/vllm-plugin-das/tree/proj_033_qwen4_35B_A3B_W8A8_INT8) 构建并安装包含 [PR #786](https://github.com/HYGON-AI/vllm-plugin-das/pull/786) 的版本。
+**容器内编包并重装插件** · [PR #786](https://github.com/HYGON-AI/vllm-plugin-das/pull/786) 已合入 [proj_033_qwen4_35B_A3B_W8A8_INT8 分支](https://github.com/HYGON-AI/vllm-plugin-das/tree/proj_033_qwen4_35B_A3B_W8A8_INT8)，直接从该分支构建。
 
 ```bash
-python3 -m pip install --force-reinstall --no-deps --no-build-isolation \
-  "git+https://github.com/HYGON-AI/vllm-plugin-das.git@d6495d50b72b58c05341d51886fe68c67a0fd71f#subdirectory=adapter_extension"
-```
-
-若已有该版本的 wheel，将它放到宿主机的 `$HOME/qwen4-models/`，在容器内改用以下命令。
-
-```bash
-python3 -m pip install --force-reinstall --no-deps /data/models/hcu_vllm_das_plugin-0.33.0-py3-none-any.whl
+(
+  set -e
+  cd "$(mktemp -d)"
+  git clone --depth 1 --branch proj_033_qwen4_35B_A3B_W8A8_INT8 \
+    https://github.com/HYGON-AI/vllm-plugin-das.git
+  cd vllm-plugin-das
+  python3 -m pip wheel --no-deps --no-build-isolation \
+    --wheel-dir ./dist ./adapter_extension
+  python3 -m pip install --force-reinstall --no-deps ./dist/hcu_vllm_das_plugin-*.whl
+)
 ```
 
 **容器内启动** · 已有本地 PLE-MTP 权重时，可将 `vllm serve` 后的主模型路径替换为 `/data/models/Qwen4-35B-A3B-w8a8-compressed-tensors-ple-mtp`。
