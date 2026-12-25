@@ -313,7 +313,7 @@ python3 -m pip install --force-reinstall --no-deps --no-build-isolation \
   "git+https://github.com/HYGON-AI/vllm-plugin-das.git@d6495d50b72b58c05341d51886fe68c67a0fd71f#subdirectory=adapter_extension"
 ```
 
-若已有该版本的 wheel，将它放到宿主机的 `$HOME/qwen4-models/`，在容器内改用以下命令。
+也可[直接下载 wheel](../../../assets/wheels/hcu_vllm_das_plugin-0.33.0-py3-none-any.whl?raw=true) 到宿主机的 `$HOME/qwen4-models/`，然后在容器内安装。
 
 ```bash
 python3 -m pip install --force-reinstall --no-deps /data/models/hcu_vllm_das_plugin-0.33.0-py3-none-any.whl
